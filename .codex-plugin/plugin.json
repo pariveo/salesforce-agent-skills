@@ -1,7 +1,7 @@
 {
   "name": "salesforce-agent-skills",
   "version": "0.6.0",
-  "description": "Salesforce skills for AI coding agents: one builds and audits Flows with current elements instead of loop-and-decision patterns, with deploy-verified metadata examples and a checker, and one lists all automation on an object and the order it runs in.",
+  "description": "Salesforce skills for AI coding agents that audit existing Flows, build new ones with current elements instead of loop-and-decision patterns, and list the automation on one object in the order it runs. A checker, a hook, a conventions file the team fills in and deploy validation sit around the skills, so a reviewer can check the result.",
   "author": {
     "name": "Pariveo",
     "url": "https://pariveo.eu"
@@ -15,13 +15,15 @@
     "modernization",
     "migration",
     "audit",
-    "automation"
+    "automation",
+    "order-of-execution",
+    "harness"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Salesforce agent skills by Pariveo",
-    "shortDescription": "Audit-first Salesforce Flow modernization",
-    "longDescription": "Maps every Flow requirement to its current element, writes metadata from deploy-verified examples, and checks it for legacy patterns and deploy-time errors. Audits existing Flows with ranked findings and a migration plan. Deploy-validates when the Salesforce CLI is authenticated, and writes build specs without org access. A second skill lists every flow, process, workflow rule and Apex trigger on one object from the local project, and orders them by the platform's documented save order without changing anything.",
+    "shortDescription": "Audit and build Salesforce Flows, map object automation",
+    "longDescription": "Maps every Flow requirement to its current element, writes metadata from deploy-verified examples, and checks it for legacy patterns and deploy-time errors. Audits existing Flows with ranked findings and a migration plan. Deploy-validates when the Salesforce CLI is authenticated, and writes build specs without org access. A second skill lists every flow, process, workflow rule and Apex trigger on one object from the local project, and orders them by the platform's documented save order without changing anything. A hook, a conventions file the team fills in and public evals sit around the skills.",
     "developerName": "Pariveo",
     "category": "Developer Tools",
     "websiteURL": "https://pariveo.eu",

@@ -15,6 +15,16 @@ version instead.
 
 ## [Unreleased]
 
+### Changed
+
+- **The README and the plugin descriptions now present the plugin by what it
+  does and by the building blocks of a harness.** The opening and the plugin
+  and marketplace descriptions name the jobs (audit a flow, build one, list
+  the automation on one object) and the pieces around the skills. A new table
+  in "What it does" shows which of the five building blocks (specs, skills,
+  rules, subagents and hooks) the plugin contains, and which it leaves to the
+  team. The Flow skill's section links the published benchmark.
+
 ## [0.6.0] - 2026-11-22
 
 ### Added

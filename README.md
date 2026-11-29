@@ -1,9 +1,11 @@
 # Salesforce agent skills
 
-Salesforce skills for Claude Code and Codex. One audits existing flows and
-builds new ones with current elements instead of loop-and-decision
-patterns. The other lists all the automation on one object and the order it
-runs in. Built and maintained by [Pariveo](https://pariveo.eu).
+Salesforce skills for Claude Code and Codex. They audit existing flows, build
+new ones with current elements instead of loop-and-decision patterns, and list
+the automation on one object in the order it runs. Around the skills sit a
+checker, a hook, a conventions file the team fills in and deploy validation,
+so a reviewer can check the result. Built and maintained by
+[Pariveo](https://pariveo.eu).
 
 [![verify](https://github.com/pariveo/salesforce-agent-skills/actions/workflows/verify.yml/badge.svg)](https://github.com/pariveo/salesforce-agent-skills/actions/workflows/verify.yml)
 [![Licence: MIT](https://img.shields.io/github/license/pariveo/salesforce-agent-skills)](LICENSE)
@@ -113,7 +115,26 @@ build spec or metadata labelled as unvalidated.
 
 ## What it does
 
+A coding agent works from more than the prompt you type. It also reads files
+in your repository, and those files decide how it behaves in your org. A
+harness is that set of files, and this plugin ships a small one for Flow work.
+The table shows where each of the five building blocks of a harness stands in
+the plugin, and what stays with your team's admins and developers because it
+depends on the org.
+
+| Building block | In this plugin | Left to your team |
+| --- | --- | --- |
+| Specs | None. The plugin has no spec template. | Templates that keep the business requirement apart from the technical design |
+| Skills | `skills/salesforce-flow-modernizer` audits and builds flows, with a checker and deploy-verified examples. `skills/salesforce-automation-mapper` lists the automation on one object and the order it runs in. | Skills for your own trigger framework and permission model |
+| Rules | `skills/salesforce-flow-modernizer/references/org-conventions.md`, with every slot unset: naming, running-user policy, shared subflows, fault handling, trigger order on shared objects and the deployment gate | A decision in each slot, committed with its reason |
+| Subagents | None. | Specialists for a subtask, such as a metadata explorer or a reviewer for each pull request |
+| Hooks | `hooks/sfdx-skill-guard.mjs`, registered in `hooks/hooks.json`. Before a write into a `*/main/default/flows/` folder it reminds the session to load the skill, and it never blocks. | Hooks that block an action, such as a deploy to production |
+
 ### salesforce-flow-modernizer
+
+Measured. [A published benchmark](https://pariveo.eu/topics/salesforce-flow-skill-benchmark)
+ran the same Flow tasks with and without this skill and counted which
+elements the agent used.
 
 Without guidance, a coding agent can build a Flow that works but is built the
 way Flow was taught before the newer elements existed. It uses a Loop, a

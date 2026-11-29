@@ -2,7 +2,7 @@
   "name": "salesforce-agent-skills",
   "displayName": "Salesforce agent skills by Pariveo",
   "version": "0.6.0",
-  "description": "Salesforce skills for AI coding agents. One builds and audits Flows with current elements (Filter, Transform with joins, choice sets, reactive screens, before-save, async and scheduled paths, event waits) instead of loop-and-decision patterns, with deploy-verified metadata examples, a checker, and an org-conventions file the team fills in. The other lists all automation on one object and the order it runs in.",
+  "description": "Salesforce skills for AI coding agents that audit existing Flows, build new ones with current elements instead of loop-and-decision patterns, and list the automation on one object in the order it runs. A checker, a hook, a conventions file the team fills in and deploy validation sit around the skills, so a reviewer can check the result.",
   "author": {
     "name": "Pariveo",
     "url": "https://pariveo.eu"
@@ -19,6 +19,7 @@
     "audit",
     "automation",
     "order-of-execution",
-    "agent-skills"
+    "agent-skills",
+    "harness"
   ]
 }
