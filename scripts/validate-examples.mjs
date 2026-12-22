@@ -29,6 +29,12 @@ if (!targetOrg || (apiIndex >= 0 && !Number.isInteger(api))) {
   console.error('usage: node scripts/validate-examples.mjs --target-org <alias> [--api <version>]  (no default org is used)');
   process.exit(2);
 }
+// sf is a .cmd shim on Windows. Only a shell starts one, and a shell can read an alias as code.
+const onWindows = process.platform === 'win32';
+if (onWindows && !/^[\w.@+-]+$/.test(targetOrg)) {
+  console.error(`--target-org ${targetOrg}: on Windows, name the org with letters, digits and . _ @ + - only`);
+  process.exit(2);
+}
 const baseline = JSON.parse(readFileSync(join(root, 'maintenance', 'release.json'), 'utf8'));
 const sourceApiVersion = `${api ?? baseline.apiVersion}.0`;
 
@@ -53,15 +59,13 @@ try {
     join(project, 'sfdx-project.json'),
     JSON.stringify({ packageDirectories: [{ path: 'force-app', default: true }], sourceApiVersion }),
   );
-  const result = spawnSync(
-    'sf',
-    // Not `deploy validate`, which always runs the org's Apex tests. CONTRIBUTING.md, "Release reviews", says why.
-    [
-      'project', 'deploy', 'start', '--dry-run', '--test-level', 'NoTestRun',
-      '--source-dir', 'force-app', '--target-org', targetOrg, '--wait', '30',
-    ],
-    { cwd: project, stdio: 'inherit' },
-  );
+  // Not `deploy validate`, which always runs the org's Apex tests. CONTRIBUTING.md, "Release reviews", says why.
+  const deploy = [
+    'project', 'deploy', 'start', '--dry-run', '--test-level', 'NoTestRun',
+    '--source-dir', 'force-app', '--target-org', targetOrg, '--wait', '30',
+  ];
+  const options = { cwd: project, stdio: 'inherit' };
+  const result = onWindows ? spawnSync(['sf', ...deploy].join(' '), { ...options, shell: true }) : spawnSync('sf', deploy, options);
   process.exitCode = result.status ?? 1;
 } finally {
   rmSync(project, { recursive: true, force: true });

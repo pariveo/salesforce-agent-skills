@@ -25,6 +25,15 @@ version instead.
   rules, subagents and hooks) the plugin contains, and which it leaves to the
   team. The Flow skill's section links the published benchmark.
 
+### Fixed
+
+- **The hook reminds the session on Windows too.** Claude Code names the file
+  it writes with backslashes there, which the hook didn't recognise as a
+  `*/main/default/flows/` folder, so it stayed silent.
+- **The README's Codex section says how to install on Windows**, where the
+  symlinks in `.agents/skills/` check out as text files. The commands to clone
+  the repository also run in Windows PowerShell.
+
 ## [0.6.0] - 2026-11-22
 
 ### Added

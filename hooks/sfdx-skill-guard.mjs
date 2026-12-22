@@ -44,7 +44,8 @@ process.stdin.on('end', () => {
     return; // malformed event: stay silent, never block
   }
   for (const path of targets.paths) {
-    const match = path.match(SFDX_PATH);
+    // Windows sends native paths, with backslashes
+    const match = path.replaceAll('\\', '/').match(SFDX_PATH);
     const skill = match ? SKILLS[match[2].toLowerCase()] : undefined;
     if (!skill) continue;
 

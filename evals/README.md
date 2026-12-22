@@ -54,6 +54,9 @@ claude plugin eval . --scaffold --allow-tools Write Edit "Bash(node *)" --no-pub
 - `--scaffold` runs each case's `setup.sh`, which copies its fixture into
   the run's workspace: `audit-legacy-flow` and the four `map-` cases have
   one.
+- On Windows, run the suite in WSL2. Granting `Bash` needs a sandbox, and
+  [native Windows has none](https://code.claude.com/docs/en/plugin-evals),
+  so every run there is refused.
 - `Bash(node *)` lets the agent run the skills' scripts, `check-flow.mjs`
   and `map-automation.mjs`. No run needs an org, and the prompts say none is connected.
 - Each case runs three times with the plugin and three times without it.

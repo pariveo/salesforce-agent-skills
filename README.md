@@ -51,7 +51,11 @@ git clone https://github.com/pariveo/salesforce-agent-skills.git
 ```
 
 ```bash
-cd salesforce-agent-skills && codex
+cd salesforce-agent-skills
+```
+
+```bash
+codex
 ```
 
 Run `/skills` to confirm `salesforce-flow-modernizer` and
@@ -71,6 +75,11 @@ Link `salesforce-automation-mapper` only next to `salesforce-flow-modernizer`.
 It reads the team's conventions file from
 `../salesforce-flow-modernizer/references/org-conventions.md`, and without
 it the map lists no open decisions.
+
+On Windows, use the plugin install below instead of the symlinks. Git for
+Windows checks a symlink out as a small text file unless `core.symlinks` is
+on, which also needs Windows Developer Mode, and `ln -s` in Git Bash copies
+the folder by default.
 
 You can also install it as a Codex plugin from the repository's marketplace
 in `.agents/plugins/`:
@@ -101,6 +110,10 @@ fresh configuration directory and listed the skill afterwards, and Codex
 also found it through `.agents/skills/` and a user skills folder. Hook trust
 and the Flow reminder on `apply_patch` edits were checked with Codex CLI
 0.169.0-alpha.11.1 on macOS.
+
+On Windows, CI runs the smoke test, which covers the checker, the mapper
+script and the hook on Windows paths. Installing the plugin in either tool
+hasn't been checked there.
 
 The example flows deploy on org API 67.0 and 68.0, and the decision table
 lists the lowest org API version for each element, so the Flow skill also works
@@ -230,7 +243,11 @@ The repository ships a legacy flow to practise on. Clone it and start your
 agent in the clone (`claude --plugin-dir .` or `codex`):
 
 ```bash
-git clone https://github.com/pariveo/salesforce-agent-skills.git && cd salesforce-agent-skills
+git clone https://github.com/pariveo/salesforce-agent-skills.git
+```
+
+```bash
+cd salesforce-agent-skills
 ```
 
 Then ask:

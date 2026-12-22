@@ -3,9 +3,9 @@
 // lists what it checks. Exits non-zero on any failure so CI fails loudly.
 
 import { spawnSync } from 'node:child_process';
-import { readFileSync, readlinkSync, existsSync, readdirSync, mkdtempSync, mkdirSync, copyFileSync, writeFileSync, rmSync } from 'node:fs';
+import { readFileSync, readlinkSync, lstatSync, existsSync, readdirSync, mkdtempSync, mkdirSync, copyFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { delimiter, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { bareMentions } from './mentions.mjs';
 
@@ -24,6 +24,14 @@ const skills = readdirSync(skillsRoot, { withFileTypes: true })
   .map((d) => d.name)
   .sort();
 const coreDir = join(skillsRoot, CORE);
+
+// Git for Windows checks a symlink out as a text file holding its target, unless
+// core.symlinks is on. The index still lists it as a symlink, mode 120000.
+const linkTarget = (path) => {
+  if (lstatSync(path).isSymbolicLink()) return resolve(dirname(path), readlinkSync(path));
+  const { stdout } = spawnSync('git', ['ls-files', '--stage', '--', path], { cwd: root, encoding: 'utf8' });
+  return stdout?.startsWith('120000 ') ? resolve(dirname(path), readFileSync(path, 'utf8')) : 'nothing, as it is no symlink';
+};
 
 const readJson = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
 
@@ -74,7 +82,7 @@ for (const name of skills) {
   const linkPath = join(root, '.agents/skills', name);
   check(existsSync(linkPath), `.agents/skills/${name} is missing`);
   if (existsSync(linkPath)) {
-    const target = resolve(dirname(linkPath), readlinkSync(linkPath));
+    const target = linkTarget(linkPath);
     check(target === dir, `.agents/skills/${name} points at ${target}`);
   }
 
@@ -270,6 +278,15 @@ check(fixtureRun.status === 1, 'check-flow does not fail the legacy fixture');
 for (const code of ['FLOW001', 'FLOW004', 'FLOW005', 'FLOW008', 'FLOW010', 'FLOW011', 'FLOW012', 'FLOW014', 'FLOW015']) {
   check(codes.has(code), `check-flow no longer reports ${code} on the legacy fixture`);
 }
+const crlfDir = mkdtempSync(join(tmpdir(), 'check-crlf-'));
+try {
+  const crlfFile = join(crlfDir, 'Legacy.flow-meta.xml');
+  writeFileSync(crlfFile, readFileSync(fixture, 'utf8').replaceAll('\n', '\r\n'));
+  const findings = (run) => JSON.stringify(run.results[0]?.findings);
+  check(findings(runChecker('--api', '67', crlfFile)) === findings(fixtureRun), 'check-flow reads the legacy fixture differently with CRLF line endings');
+} finally {
+  rmSync(crlfDir, { recursive: true, force: true });
+}
 
 // Deploy-time shape rules the checker enforces
 const scratch = mkdtempSync(join(tmpdir(), 'check-flow-'));
@@ -359,7 +376,7 @@ for (const f of readdirSync(join(root, 'docs')).filter((f) => f.endsWith('.md'))
 const reviewSkill = join(root, '.claude', 'skills', 'release-review');
 check(/^name: release-review$/m.test(readFileSync(join(reviewSkill, 'SKILL.md'), 'utf8')), 'release-review SKILL.md has no matching name');
 const reviewLink = join(root, '.agents/skills/release-review');
-check(existsSync(reviewLink) && resolve(dirname(reviewLink), readlinkSync(reviewLink)) === reviewSkill, '.agents/skills/release-review does not point at .claude/skills/release-review');
+check(existsSync(reviewLink) && linkTarget(reviewLink) === reviewSkill, '.agents/skills/release-review does not point at .claude/skills/release-review');
 
 // Review scripts
 const runScript = (script, ...args) => {
@@ -407,15 +424,20 @@ const guideCitations = inventory.out?.guideSources?.flatMap((s) => s.citations) 
 check(guideCitations.length === guideLinks, `source-inventory lists ${guideCitations.length} of the ${guideLinks} official links in docs/`);
 
 // validate-examples must deploy without running the org's Apex tests. A stub
-// `sf` on PATH prints the arguments it was called with.
-if (process.platform !== 'win32') {
+// `sf` on PATH prints the arguments it was called with. On Windows it is a
+// .cmd shim, like the real one.
+{
+  const onWindows = process.platform === 'win32';
   const stubDir = mkdtempSync(join(tmpdir(), 'sf-stub-'));
   try {
     writeFileSync(join(stubDir, 'sf'), '#!/usr/bin/env node\nprocess.stdout.write(JSON.stringify(process.argv.slice(2)));\n', { mode: 0o755 });
-    const result = spawnSync(process.execPath, [join(root, 'scripts', 'validate-examples.mjs'), '--target-org', 'smoke-org'], {
-      encoding: 'utf8',
-      env: { ...process.env, PATH: `${stubDir}:${process.env.PATH}` },
-    });
+    if (onWindows) writeFileSync(join(stubDir, 'sf.cmd'), '@node "%~dp0sf" %*\r\n');
+    const validate = (org) =>
+      spawnSync(process.execPath, [join(root, 'scripts', 'validate-examples.mjs'), '--target-org', org], {
+        encoding: 'utf8',
+        env: { ...process.env, PATH: `${stubDir}${delimiter}${process.env.PATH}` },
+      });
+    const result = validate('smoke-org');
     let sfArgs = [];
     try {
       sfArgs = JSON.parse(result.stdout);
@@ -424,6 +446,7 @@ if (process.platform !== 'win32') {
     check(result.status === 0 && sfArgs.slice(0, 3).join(' ') === 'project deploy start', `validate-examples does not run "sf project deploy start" (ran: sf ${sfArgs.join(' ')})`);
     check(sfArgs.includes('--dry-run') && flag('--test-level') === 'NoTestRun', 'validate-examples does not dry-run the deploy with --test-level NoTestRun');
     check(flag('--target-org') === 'smoke-org', 'validate-examples does not pass --target-org to sf');
+    if (onWindows) check(validate('smoke&org').status === 2, 'validate-examples passes an alias with shell characters to cmd.exe');
   } finally {
     rmSync(stubDir, { recursive: true, force: true });
   }
@@ -508,6 +531,8 @@ const runHook = (filePath) => {
 const flowOut = runHook('/repo/force-app/main/default/flows/Case_Set_Priority.flow-meta.xml');
 check(flowOut.includes(CORE),'hook stays silent on a flows/ path');
 check(runHook('/repo/force-app/main/default/classes/CaseService.cls') === '', 'hook speaks on a classes/ path');
+check(runHook('C:\\repo\\force-app\\main\\default\\flows\\Case_Set_Priority.flow-meta.xml') === flowOut, 'hook stays silent on a Windows path into flows');
+check(runHook('C:\\repo\\force-app\\main\\default\\classes\\CaseService.cls') === '', 'hook speaks on a Windows path into classes');
 check(runHook('/repo/README.md') === '', 'hook speaks on a non-sfdx path');
 
 const runCodexHook = (patch) => {
@@ -530,6 +555,7 @@ const speaksOnce = (out) => {
 };
 
 check(speaksOnce(runCodexHook(patch(`*** Add File: ${FLOW}`, '+<Flow/>'))), 'hook gives no single reminder on a Codex patch adding a flow');
+check(speaksOnce(runCodexHook(patch(`*** Add File: ${FLOW.replaceAll('/', '\\')}`, '+<Flow/>').replaceAll('\n', '\r\n'))), 'hook gives no single reminder on a Codex patch with a Windows path and CRLF line endings');
 check(speaksOnce(runCodexHook(patch(`*** Update File: /repo/${FLOW}`, '@@', '-<a/>', '+<b/>'))), 'hook gives no single reminder on a Codex patch updating a flow');
 check(
   speaksOnce(runCodexHook(patch(`*** Update File: ${CLASS}`, '@@', '-a', '+b', `*** Add File: ${FLOW}`, '+<Flow/>', `*** Add File: ${FLOW.replace('Case_', 'Lead_')}`, '+<Flow/>'))),
