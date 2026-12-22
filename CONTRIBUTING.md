@@ -23,6 +23,13 @@ Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
   `skills/salesforce-flow-modernizer/examples/` or
   `evals/fixtures/account-automation/`.
 
+macOS, Linux and Windows all work. Git for Windows checks the symlinks in
+`.agents/skills/` out as text files, and the smoke test accepts that. To have
+Codex find the maintainer skill through them, turn on Windows Developer Mode
+and clone with `git clone -c core.symlinks=true`. On Windows,
+`scripts/validate-examples.mjs` starts `sf` through a shell, so it refuses an
+org name that holds anything but letters, digits and `. _ @ + -`.
+
 ## Rules for content
 
 An agent acts on every sentence in the skill files, so a wrong claim there
@@ -155,7 +162,8 @@ the checker against the legacy fixture, the release baseline and the review
 scripts against the core skill, the deploy command
 `validate-examples.mjs` runs, the release and release notes scripts on a
 copy of the manifests and changelog, bare `@` mentions in the changelog, the release each guide under `docs/` names, the eval suite's shape, the hook's behaviour, and
-the code comments. CI runs the same script.
+the code comments. CI runs the same script on Linux and on Windows. Only the
+Linux job, `smoke`, is a required check.
 
 If you changed `SKILL.md` or a reference, consider running the eval suite as
 well. It needs a Claude Code build with `plugin eval`, and
