@@ -531,6 +531,8 @@ const runHook = (filePath) => {
 const flowOut = runHook('/repo/force-app/main/default/flows/Case_Set_Priority.flow-meta.xml');
 check(flowOut.includes(CORE),'hook stays silent on a flows/ path');
 check(runHook('/repo/force-app/main/default/classes/CaseService.cls') === '', 'hook speaks on a classes/ path');
+check(runHook('C:\\repo\\force-app\\main\\default\\flows\\Case_Set_Priority.flow-meta.xml') === flowOut, 'hook stays silent on a Windows path into flows');
+check(runHook('C:\\repo\\force-app\\main\\default\\classes\\CaseService.cls') === '', 'hook speaks on a Windows path into classes');
 check(runHook('/repo/README.md') === '', 'hook speaks on a non-sfdx path');
 
 const runCodexHook = (patch) => {
@@ -553,6 +555,7 @@ const speaksOnce = (out) => {
 };
 
 check(speaksOnce(runCodexHook(patch(`*** Add File: ${FLOW}`, '+<Flow/>'))), 'hook gives no single reminder on a Codex patch adding a flow');
+check(speaksOnce(runCodexHook(patch(`*** Add File: ${FLOW.replaceAll('/', '\\')}`, '+<Flow/>').replaceAll('\n', '\r\n'))), 'hook gives no single reminder on a Codex patch with a Windows path and CRLF line endings');
 check(speaksOnce(runCodexHook(patch(`*** Update File: /repo/${FLOW}`, '@@', '-<a/>', '+<b/>'))), 'hook gives no single reminder on a Codex patch updating a flow');
 check(
   speaksOnce(runCodexHook(patch(`*** Update File: ${CLASS}`, '@@', '-a', '+b', `*** Add File: ${FLOW}`, '+<Flow/>', `*** Add File: ${FLOW.replace('Case_', 'Lead_')}`, '+<Flow/>'))),

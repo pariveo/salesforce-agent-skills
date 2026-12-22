@@ -25,6 +25,12 @@ version instead.
   rules, subagents and hooks) the plugin contains, and which it leaves to the
   team. The Flow skill's section links the published benchmark.
 
+### Fixed
+
+- **The hook reminds the session on Windows too.** Claude Code names the file
+  it writes with backslashes there, which the hook didn't recognise as a
+  `*/main/default/flows/` folder, so it stayed silent.
+
 ## [0.6.0] - 2026-11-22
 
 ### Added
