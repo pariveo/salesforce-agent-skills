@@ -1,6 +1,7 @@
 # Compared with Salesforce's own Flow skill
 
-Salesforce ships a Claude Code plugin called `salesforce-development` in the
+Salesforce ships a plugin for Claude Code and Codex called
+`salesforce-development` in the
 [forcedotcom/sf-skills](https://github.com/forcedotcom/sf-skills) repository.
 Its Flow skill is `automation-flow-generate`. People often file both under
 "Claudeforce", the Salesforce and Anthropic partnership
@@ -10,9 +11,9 @@ in Claude", carries sales skills for sellers and has no Flow build skill. The
 developer-facing plugin is `salesforce-development`, and that is what this
 page compares against.
 
-The comparison reads `automation-flow-generate` at version 1.1. It was first
-checked on 11 September 2026 and checked again on 17 October 2026, when the
-`salesforce-development` plugin was at version 2.5.0. If the plugin's
+The comparison reads `automation-flow-generate` at version 1.2. It was first
+checked on 11 September 2026 and checked again on 29 December 2026, when the
+`salesforce-development` plugin was at version 2.11.0. If the plugin's
 [source](https://github.com/forcedotcom/sf-skills/tree/main/plugins/builder/salesforce-development)
 no longer matches a row below, open an issue here and the row gets fixed.
 
@@ -43,7 +44,7 @@ without org access, delivers a build spec for Flow Builder.
 | Where the knowledge lives | Server side, inside the pipeline | On disk: `SKILL.md`, `references/`, `examples/`, readable and forkable |
 | Team conventions | No slot for them | `references/org-conventions.md`, read before every task |
 | Without org access | The pipeline needs the MCP connection | Build spec, labelled as unvalidated |
-| Runs on | Claude Code plugin. The skill file also installs elsewhere with `npx skills add`, but needs the MCP tool configured | Claude Code and Codex, with no server dependency |
+| Runs on | Claude Code and Codex plugin (with the Salesforce MCP server configured). The skill file also installs elsewhere with `npx skills add` | Claude Code and Codex, with no server dependency |
 | Prerequisites (plugin) | Claude Code 2.1.222+, Node LTS, Salesforce CLI, Python 3.8+ | Node for the optional hook, Salesforce CLI for deploy validation |
 | Licence | Apache-2.0 | MIT |
 
@@ -52,7 +53,7 @@ without org access, delivers a build spec for Flow Builder.
 The hosted pipeline sees the org's schema at generation time and emits XML
 that Salesforce validates on its side. For a green-field flow against a
 complex data model, that grounding is real, and this repository doesn't
-replicate it. The `salesforce-development` plugin also brings 36 other skills,
+replicate it. The `salesforce-development` plugin also brings 37 other skills,
 an Apex and SOQL language server, deploy safety gates and an org-context hook,
 so as a toolbox it covers far more than Flow.
 
@@ -76,9 +77,9 @@ gate. `org-conventions.md` ships empty on purpose. Each slot the team fills in
 outranks the skill's defaults, and each slot left open shows up in the
 deliverable as a decision still to make.
 
-It works where the MCP server isn't available, for example under Codex, on a
-locked-down network, or on a consultant's laptop without a connected org. The
-build spec mode covers those cases.
+It works where the MCP server isn't available, for example on a locked-down
+network, in an agent without MCP configured, or on a consultant's laptop
+without a connected org. The build spec mode covers those cases.
 
 ## Using both
 
