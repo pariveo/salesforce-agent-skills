@@ -346,3 +346,6 @@ change are recorded in [CHANGELOG.md](CHANGELOG.md).
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+Salesforce is a trademark of Salesforce, Inc. Pariveo is an independent company
+and is not affiliated with, endorsed by, or sponsored by Salesforce.
